@@ -60,12 +60,16 @@ fn merge(pdfs: &[PathBuf], output: &Path) -> Result<usize> {
     Ok(pages)
 }
 
-// Adapted from lopdf's examples/merge.rs (MIT). ponytail: source outlines/bookmarks
-// are dropped (pypdf keeps them); add outline merging if anyone asks.
+// Adapted from lopdf's examples/merge.rs (MIT). Outlines: like pypdf's
+// PdfWriter.append, each input's top-level bookmarks are appended in order under one
+// root. Renumbering keeps page references valid, so explicit destinations need no
+// remapping. ponytail: named destinations (/Names /Dests) survive only for the first
+// input, whose catalog is kept; copy the name trees if anyone needs the rest.
 fn merge_documents(docs: Vec<Document>) -> Result<Document> {
     let mut max_id = 1;
     let mut pages = BTreeMap::new();
     let mut objects = BTreeMap::new();
+    let mut outline_tops = Vec::new();
 
     for mut doc in docs {
         // Copy inherited attributes onto each page before the page tree is rebuilt.
@@ -75,6 +79,7 @@ fn merge_documents(docs: Vec<Document>) -> Result<Document> {
         }
         doc.renumber_objects_with(max_id);
         max_id = doc.max_id + 1;
+        outline_tops.extend(top_outline_items(&doc));
         for id in doc.get_pages().into_values() {
             pages.insert(id, doc.get_object(id)?.to_owned());
         }
@@ -97,7 +102,7 @@ fn merge_documents(docs: Vec<Document>) -> Result<Document> {
                     pages_root = Some(id);
                 }
             }
-            b"Page" | b"Outlines" | b"Outline" => {}
+            b"Page" | b"Outlines" => {}
             _ => {
                 out.objects.insert(id, object);
             }
@@ -122,15 +127,74 @@ fn merge_documents(docs: Vec<Document>) -> Result<Document> {
     root.set("Kids", kids);
     out.objects.insert(pages_id, Object::Dictionary(root));
 
+    out.max_id = out.objects.keys().map(|(n, _)| *n).max().unwrap_or(0);
+
     let mut catalog = catalog.as_dict()?.clone();
     catalog.set("Pages", pages_id);
     catalog.remove(b"Outlines");
+    if !outline_tops.is_empty() {
+        catalog.set("Outlines", link_outlines(&mut out, &outline_tops)?);
+    }
     out.objects.insert(catalog_id, Object::Dictionary(catalog));
 
     out.trailer.set("Root", catalog_id);
-    out.max_id = out.objects.keys().map(|(n, _)| *n).max().unwrap_or(0);
     out.renumber_objects();
     Ok(out)
+}
+
+/// Top-level outline item ids of `doc`, following the /First -> /Next chain.
+fn top_outline_items(doc: &Document) -> Vec<ObjectId> {
+    let mut items = Vec::new();
+    let mut next = doc
+        .catalog()
+        .and_then(|c| c.get_deref(b"Outlines", doc))
+        .and_then(Object::as_dict)
+        .and_then(|o| o.get(b"First"))
+        .and_then(Object::as_reference)
+        .ok();
+    while let Some(id) = next {
+        if items.contains(&id) {
+            break; // malformed cycle
+        }
+        items.push(id);
+        next = doc
+            .get_dictionary(id)
+            .and_then(|d| d.get(b"Next"))
+            .and_then(Object::as_reference)
+            .ok();
+    }
+    items
+}
+
+/// Chains `tops` as siblings under a new /Outlines root in `out` and returns its id.
+fn link_outlines(out: &mut Document, tops: &[ObjectId]) -> Result<ObjectId> {
+    let root_id = out.new_object_id();
+    let mut count = 0;
+    for (i, id) in tops.iter().enumerate() {
+        let item = out.get_dictionary_mut(*id)?;
+        item.set("Parent", root_id);
+        item.remove(b"Prev");
+        item.remove(b"Next");
+        if i > 0 {
+            item.set("Prev", tops[i - 1]);
+        }
+        if let Some(next) = tops.get(i + 1) {
+            item.set("Next", *next);
+        }
+        // Root /Count = visible items: each top item plus its open descendants.
+        count += 1 + item
+            .get(b"Count")
+            .and_then(Object::as_i64)
+            .unwrap_or(0)
+            .max(0);
+    }
+    let mut root = Dictionary::new();
+    root.set("Type", "Outlines");
+    root.set("First", tops[0]);
+    root.set("Last", tops[tops.len() - 1]);
+    root.set("Count", count);
+    out.objects.insert(root_id, Object::Dictionary(root));
+    Ok(root_id)
 }
 
 fn inherited(doc: &Document, page_id: ObjectId, key: &[u8]) -> Result<Option<Object>> {

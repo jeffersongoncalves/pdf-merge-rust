@@ -56,7 +56,7 @@ On success it prints the output path, page count and file size:
 merged.pdf (12 pages, 48213 bytes)
 ```
 
-Pages keep their size, rotation and resources. Bookmarks (outlines) of the input files are not carried over.
+Pages keep their size, rotation and resources. Bookmarks (outlines) of each input file are kept, appended in order at the top level, like pypdf.
 
 ### Exit codes
 
