@@ -1,0 +1,26 @@
+[package]
+name = "pdf-merge-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Merge PDF files into one from the command line: a single native pypdfmerge binary, no Python needed."
+license = "MIT"
+repository = "https://github.com/jeffersongoncalves/pdf-merge-rust"
+readme = "README.md"
+keywords = ["pdf", "merge", "cli", "windows"]
+categories = ["command-line-utilities"]
+exclude = ["/banners", "/bucket", "/.github"]
+
+[[bin]]
+name = "pypdfmerge"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+lopdf = { version = "0.48", default-features = false }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
