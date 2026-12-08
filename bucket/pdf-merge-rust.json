@@ -7,11 +7,11 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/jeffersongoncalves/pdf-merge-rust/releases/download/0.1.0/pdf-merge-rust-0.1.0-x86_64-pc-windows-msvc.zip",
-      "hash": ""
+      "hash": "e0bf3bb551699ef7e2c8cc50858ff46e08af4f1b4ab23fe43e2f485af1c66a78"
     },
     "arm64": {
       "url": "https://github.com/jeffersongoncalves/pdf-merge-rust/releases/download/0.1.0/pdf-merge-rust-0.1.0-aarch64-pc-windows-msvc.zip",
-      "hash": ""
+      "hash": "e252756ee874ea5444a8c1e15d90c354efa4b3a12971a865306d307017549c79"
     }
   },
   "bin": "pypdfmerge.exe",
