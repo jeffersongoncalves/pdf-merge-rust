@@ -1,17 +1,17 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Merge PDF files into one: a single native pypdfmerge.exe, no Python needed.",
   "homepage": "https://github.com/jeffersongoncalves/pdf-merge-rust",
   "license": "MIT",
   "notes": "Installs as `pypdfmerge`. Run `pip uninstall pypdf-merge-cli` first if you have the Python version.",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/jeffersongoncalves/pdf-merge-rust/releases/download/0.1.1/pdf-merge-rust-0.1.1-x86_64-pc-windows-msvc.zip",
-      "hash": "f3fb116d6199dd467e62221f7a3a4d1579e05939c96359043ba337ed89bb48af"
+      "url": "https://github.com/jeffersongoncalves/pdf-merge-rust/releases/download/0.1.2/pdf-merge-rust-0.1.2-x86_64-pc-windows-msvc.zip",
+      "hash": "132597c3accde583b0fd92964651c3bc7a0b07486a28a65cadb7e0c086a82640"
     },
     "arm64": {
-      "url": "https://github.com/jeffersongoncalves/pdf-merge-rust/releases/download/0.1.1/pdf-merge-rust-0.1.1-aarch64-pc-windows-msvc.zip",
-      "hash": "62a878fb17173da1192957c2834c61e3539ba304dbafe2ff064f220b698467f3"
+      "url": "https://github.com/jeffersongoncalves/pdf-merge-rust/releases/download/0.1.2/pdf-merge-rust-0.1.2-aarch64-pc-windows-msvc.zip",
+      "hash": "de7ba15c4bf99e14d6ae1fe67867f8861d24387a0cded178735ddf19eac44ca4"
     }
   },
   "bin": "pypdfmerge.exe",
