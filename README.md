@@ -29,7 +29,7 @@ winget install JeffersonGoncalves.PdfMergeRust
 **Cargo**
 
 ```console
-cargo install pdf-merge-rust
+cargo install jeffersongoncalves-pdf-merge-rust
 ```
 
 **Download**: grab the archive for your machine from [Releases](https://github.com/jeffersongoncalves/pdf-merge-rust/releases) (`x86_64-pc-windows-msvc` for most PCs, `aarch64-pc-windows-msvc` for ARM) and put `pypdfmerge.exe` in a folder on your `PATH`. Linux (static musl) and macOS builds are there too.
